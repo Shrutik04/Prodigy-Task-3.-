@@ -1,0 +1,246 @@
+// html code 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Magical Tic-Tac-Toe ✨</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <h2 id="status">Player X's Turn</h2>
+  <div class="board" id="board">
+    <div class="cell" data-index="0"></div>
+    <div class="cell" data-index="1"></div>
+    <div class="cell" data-index="2"></div>
+    <div class="cell" data-index="3"></div>
+    <div class="cell" data-index="4"></div>
+    <div class="cell" data-index="5"></div>
+    <div class="cell" data-index="6"></div>
+    <div class="cell" data-index="7"></div>
+    <div class="cell" data-index="8"></div>
+  </div>
+  <button id="reset">Restart 🔄</button>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
+
+// css code
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(270deg, #7b2ff7, #f107a3, #00d4ff, #8ef6e4);
+  background-size: 800% 800%;
+  animation: gradientMove 10s ease infinite;
+  color: white;
+}
+
+@keyframes gradientMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+h2 {
+  font-size: 2em;
+  margin-bottom: 20px;
+  text-shadow: 0 0 15px rgba(255,255,255,0.7);
+  transition: all 0.3s ease;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 110px);
+  gap: 10px;
+  justify-content: center;
+}
+
+.cell {
+  width: 110px;
+  height: 110px;
+  background: rgba(255,255,255,0.1);
+  border: 2px solid rgba(255,255,255,0.5);
+  font-size: 2.5em;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  border-radius: 15px;
+  backdrop-filter: blur(5px);
+  transition: all 0.3s ease, transform 0.2s;
+  color: white;
+  text-shadow: 0 0 10px rgba(255,255,255,0.8);
+}
+
+.cell:hover {
+  transform: scale(1.05);
+  background: rgba(255,255,255,0.2);
+  box-shadow: 0 0 15px rgba(255,255,255,0.4);
+}
+
+.cell.played {
+  animation: popIn 0.4s ease;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0); opacity: 0; }
+  80% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+.winner {
+  animation: glowWin 1s infinite alternate;
+}
+
+@keyframes glowWin {
+  from { box-shadow: 0 0 10px #fff, 0 0 20px gold, 0 0 30px orange; }
+  to { box-shadow: 0 0 20px #fff, 0 0 40px gold, 0 0 60px orange; }
+}
+
+.draw {
+  animation: drawPulse 1.5s infinite alternate;
+}
+
+@keyframes drawPulse {
+  from { text-shadow: 0 0 10px white; }
+  to { text-shadow: 0 0 20px cyan; }
+}
+
+#reset {
+  margin-top: 25px;
+  padding: 12px 25px;
+  font-size: 1em;
+  background: linear-gradient(90deg, #ff6a00, #ee0979);
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  color: white;
+  font-weight: bold;
+  box-shadow: 0 0 10px rgba(255,255,255,0.5);
+  transition: all 0.3s ease;
+}
+
+#reset:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 25px rgba(255,255,255,0.8);
+}
+
+.particle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: gold;
+  pointer-events: none;
+  opacity: 0.8;
+  animation: explode 1s forwards ease-out;
+}
+
+@keyframes explode {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--x), var(--y)) scale(0.5); opacity: 0; }
+}
+
+
+//  Javascript code 
+
+const cells = document.querySelectorAll('.cell');
+const status = document.getElementById('status');
+const resetBtn = document.getElementById('reset');
+const board = document.getElementById('board');
+
+let gameBoard = ['', '', '', '', '', '', '', '', ''];
+let currentPlayer = 'X';
+let gameActive = true;
+
+const winningCombos = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+function handleClick(e) {
+  const index = e.target.dataset.index;
+  if (!gameActive || gameBoard[index] !== '') return;
+
+  gameBoard[index] = currentPlayer;
+  e.target.textContent = currentPlayer;
+  e.target.classList.add('played');
+
+  if (checkWin()) {
+    status.textContent = `🎉 Player ${currentPlayer} Wins!`;
+    status.classList.add('draw');
+    highlightWin();
+    explosionEffect();
+    gameActive = false;
+    return;
+  }
+
+  if (gameBoard.every(cell => cell !== '')) {
+    status.textContent = "It's a Draw ! 🤝";
+    status.classList.add('draw');
+    shimmerEffect();
+    gameActive = false;
+    return;
+  }
+
+  currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+  status.textContent = `Player ${currentPlayer}'s Turn`;
+}
+
+function checkWin() {
+  return winningCombos.some(combo =>
+    combo.every(i => gameBoard[i] === currentPlayer)
+  );
+}
+
+function highlightWin() {
+  winningCombos.forEach(combo => {
+    if (combo.every(i => gameBoard[i] === currentPlayer)) {
+      combo.forEach(i => cells[i].classList.add('winner'));
+    }
+  });
+}
+
+function shimmerEffect() {
+  board.classList.add('draw');
+  setTimeout(() => board.classList.remove('draw'), 2000);
+}
+
+function explosionEffect() {
+  for (let i = 0; i < 30; i++) {
+    const particle = document.createElement('div');
+    particle.classList.add('particle');
+    particle.style.setProperty('--x', `${(Math.random() - 0.5) * 300}px`);
+    particle.style.setProperty('--y', `${(Math.random() - 0.5) * 300}px`);
+    document.body.appendChild(particle);
+    setTimeout(() => particle.remove(), 1000);
+  }
+}
+
+function resetGame() {
+  gameBoard = ['', '', '', '', '', '', '', '', ''];
+  gameActive = true;
+  currentPlayer = 'X';
+  status.textContent = "Player X's Turn";
+  status.classList.remove('draw');
+  cells.forEach(cell => {
+    cell.textContent = '';
+    cell.classList.remove('winner', 'played');
+  });
+}
+
+cells.forEach(cell => cell.addEventListener('click', handleClick));
+resetBtn.addEventListener('click', resetGame);
